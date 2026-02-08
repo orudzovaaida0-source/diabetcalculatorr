@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор риска диабета</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --color-warning: var(--color-orange-500);
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300-rgb: 50, 184, 198;
+                --color-gray-300-rgb: 167, 169, 169;
+                --color-gray-200-rgb: 245, 245, 245;
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+                --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-error: var(--color-red-400);
+                --color-success: var(--color-teal-300);
+                --color-warning: var(--color-orange-400);
+                --color-btn-primary-text: var(--color-slate-900);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: var(--space-20);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-32);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+            color: var(--color-text);
+        }
+
+        .header p {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--color-secondary);
+            border-radius: 10px;
+            margin-bottom: var(--space-32);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-primary);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-24);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--space-8);
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .form-label .info-icon {
+            cursor: help;
+            color: var(--color-primary);
+            margin-left: 4px;
+            font-size: 12px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            background: var(--color-charcoal-800);
+            color: var(--color-gray-200);
+            text-align: left;
+            border-radius: var(--radius-base);
+            padding: var(--space-8);
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: 14px;
+            background: var(--color-background);
+            color: var(--color-text);
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: var(--space-12);
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: var(--space-12);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-base);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            border-color: var(--color-primary);
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            color: var(--color-primary);
+        }
+
+        .radio-option label:hover {
+            border-color: var(--color-primary);
+        }
+
+        .slider-container {
+            margin-top: var(--space-12);
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: var(--color-secondary);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-top: var(--space-8);
+        }
+
+        .bmi-calculator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-12);
+            margin-bottom: var(--space-12);
+        }
+
+        .bmi-result {
+            text-align: center;
+            padding: var(--space-16);
+            background: var(--color-secondary);
+            border-radius: var(--radius-base);
+            margin-top: var(--space-12);
+        }
+
+        .bmi-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .bmi-category {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-top: var(--space-8);
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            padding: var(--space-16);
+            background: var(--color-secondary);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-20);
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-container label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .optional-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .optional-section.visible {
+            display: block;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: var(--space-12);
+            margin-top: var(--space-24);
+        }
+
+        .btn {
+            flex: 1;
+            padding: var(--space-12) var(--space-24);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 72px;
+            font-weight: 700;
+            margin: var(--space-24) 0;
+        }
+
+        .result-score.low {
+            color: var(--color-success);
+        }
+
+        .result-score.medium {
+            color: var(--color-warning);
+        }
+
+        .result-score.high {
+            color: var(--color-error);
+        }
+
+        .risk-label {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+        }
+
+        .risk-description {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin-bottom: var(--space-24);
+        }
+
+        .risk-bar {
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to right, var(--color-success) 0%, var(--color-warning) 50%, var(--color-error) 100%);
+            border-radius: 15px;
+            position: relative;
+            margin: var(--space-32) 0;
+        }
+
+        .risk-indicator {
+            position: absolute;
+            width: 4px;
+            height: 40px;
+            background: var(--color-text);
+            top: -5px;
+            border-radius: 2px;
+            transition: left 0.5s ease;
+        }
+
+        .risk-indicator::after {
+            content: '▼';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+        }
+
+        .breakdown {
+            margin-top: var(--space-32);
+            text-align: left;
+        }
+
+        .breakdown h3 {
+            font-size: 18px;
+            margin-bottom: var(--space-16);
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-12);
+            background: var(--color-secondary);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-8);
+        }
+
+        .breakdown-label {
+            font-size: 14px;
+        }
+
+        .breakdown-score {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--color-primary);
+        }
+
+        .recommendations {
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            border-left: 4px solid var(--color-primary);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            margin-top: var(--space-24);
+        }
+
+        .recommendations h4 {
+            color: var(--color-primary);
+            margin-bottom: var(--space-12);
+        }
+
+        .recommendations ul {
+            list-style-position: inside;
+            color: var(--color-text-secondary);
+        }
+
+        .recommendations li {
+            margin-bottom: var(--space-8);
+        }
+
+        @media (max-width: 600px) {
+            .radio-group {
+                flex-direction: column;
+            }
+
+            .radio-option {
+                min-width: 100%;
+            }
+
+            .bmi-calculator {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .result-score {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 Калькулятор риска диабета</h1>
+            <p>Оцените свой риск развития сахарного диабета</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form id="diabetesForm">
+            <div class="step active" data-step="1">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Шаг 1: Основная информация</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Возраст
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Риск диабета увеличивается с возрастом, особенно после 45 лет</span>
+                            </span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" class="slider" id="age" min="10" max="80" value="30">
+                            <div class="slider-value"><span id="ageValue">30</span> лет</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Пол</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="gender" id="male" value="0" checked>
+                                <label for="male">Мужской</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="gender" id="female" value="1">
+                                <label for="female">Женский</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" onclick="nextStep()">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step" data-step="2">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Шаг 2: Физические параметры</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Рост и вес
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">ИМТ (Индекс массы тела) = вес (кг) / рост² (м²). Нормальный ИМТ: 18,5–25</span>
+                            </span>
+                        </label>
+                        <div class="bmi-calculator">
+                            <div>
+                                <label style="font-size: 12px; color: var(--color-text-secondary);">Рост (см)</label>
+                                <input type="number" class="input-field" id="height" placeholder="170" min="100" max="250" oninput="calculateBMI()">
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; color: var(--color-text-secondary);">Вес (кг)</label>
+                                <input type="number" class="input-field" id="weight" placeholder="70" min="30" max="200" oninput="calculateBMI()">
+                            </div>
+                        </div>
+                        <div class="bmi-result" id="bmiResult" style="display: none;">
+                            <div class="bmi-value">ИМТ: <span id="bmiValue">0</span></div>
+                            <div class="bmi-category" id="bmiCategory"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Окружность талии (см)
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Повышенная окружность талии: для мужчин &gt; 90 см, для женщин &gt; 80 см</span>
+                            </span>
+                        </label>
+                        <input type="number" class="input-field" id="waist" placeholder="Введите окружность талии" min="50" max="200">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep()">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step" data-step="3">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Шаг 3: Образ жизни</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Наличие родственников с диабетом
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Наследственность играет важную роль в развитии диабета</span>
+                            </span>
+                        </label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="family" id="family0" value="0" checked>
+                                <label for="family0">Нет</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="family" id="family2" value="2">
+                                <label for="family2">Дальние родственники</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="family" id="family4" value="4">
+                                <label for="family4">Родители/брат/сестра</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Физическая активность
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Регулярная физическая активность снижает риск диабета</span>
+                            </span>
+                        </label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="activity" id="activity0" value="0" checked>
+                                <label for="activity0">Высокая</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="activity" id="activity1" value="1">
+                                <label for="activity1">Средняя</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="activity" id="activity2" value="2">
+                                <label for="activity2">Низкая</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Характер питания
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Сбалансированное питание помогает поддерживать нормальный уровень сахара в крови</span>
+                            </span>
+                        </label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="diet" id="diet0" value="0" checked>
+                                <label for="diet0">Сбалансированное</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="diet" id="diet1" value="1">
+                                <label for="diet1">Смешанное</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="diet" id="diet2" value="2">
+                                <label for="diet2">Нездоровое</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Продолжительность сна (часов в сутки)
+                            <span class="tooltip">
+                                <span class="info-icon">ℹ️</span>
+                                <span class="tooltip-text">Недостаток сна влияет на метаболизм и увеличивает риск диабета</span>
+                            </span>
+                        </label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" name="sleep" id="sleep0" value="0" checked>
+                                <label for="sleep0">8–9 часов</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="sleep" id="sleep1" value="1">
+                                <label for="sleep1">6–7 часов</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="sleep" id="sleep2" value="2">
+                                <label for="sleep2">Менее 6 часов</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep()">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step" data-step="4">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Шаг 4: Лабораторные анализы (опционально)</h2>
+                    
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="hasLabTests" onchange="toggleOptionalTests()">
+                        <label for="hasLabTests">У меня есть результаты анализов крови</label>
+                    </div>
+
+                    <div class="optional-section" id="optionalTests">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Уровень триглицеридов (ммоль/л)
+                                <span class="tooltip">
+                                    <span class="info-icon">ℹ️</span>
+                                    <span class="tooltip-text">Норма: до 1,7 ммоль/л. Повышенный уровень связан с риском диабета</span>
+                                </span>
+                            </label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="triglycerides" id="trig0" value="0" checked>
+                                    <label for="trig0">≤ 1,7</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="triglycerides" id="trig2" value="2">
+                                    <label for="trig2">1,7–2,2</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="triglycerides" id="trig3" value="3">
+                                    <label for="trig3">&gt; 2,2</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Уровень ЛПНП / LDL (ммоль/л)
+                                <span class="tooltip">
+                                    <span class="info-icon">ℹ️</span>
+                                    <span class="tooltip-text">Норма: ≤ 3,0 ммоль/л. "Плохой" холестерин связан с метаболическими нарушениями</span>
+                                </span>
+                            </label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="ldl" id="ldl0" value="0" checked>
+                                    <label for="ldl0">≤ 3,0</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="ldl" id="ldl1" value="1">
+                                    <label for="ldl1">3,1–4,0</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="ldl" id="ldl2" value="2">
+                                    <label for="ldl2">&gt; 4,0</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+                    <button type="button" class="btn btn-primary" onclick="calculateResults()">Получить результат</button>
+                </div>
+            </div>
+
+            <div class="step" data-step="5">
+                <div class="card">
+                    <div class="result-container">
+                        <h2 style="margin-bottom: 20px;">Ваш результат</h2>
+                        
+                        <div class="result-score" id="totalScore">0</div>
+                        <div class="risk-label" id="riskLabel">Низкий риск</div>
+                        <div class="risk-description" id="riskDescription"></div>
+
+                        <div class="risk-bar">
+                            <div class="risk-indicator" id="riskIndicator"></div>
+                        </div>
+
+                        <div class="breakdown">
+                            <h3>Детальная разбивка баллов</h3>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Возраст</span>
+                                <span class="breakdown-score" id="scoreAge">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Пол</span>
+                                <span class="breakdown-score" id="scoreGender">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Индекс массы тела</span>
+                                <span class="breakdown-score" id="scoreBMI">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Окружность талии</span>
+                                <span class="breakdown-score" id="scoreWaist">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Наследственность</span>
+                                <span class="breakdown-score" id="scoreFamily">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Физическая активность</span>
+                                <span class="breakdown-score" id="scoreActivity">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Характер питания</span>
+                                <span class="breakdown-score" id="scoreDiet">0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Продолжительность сна</span>
+                                <span class="breakdown-score" id="scoreSleep">0</span>
+                            </div>
+                            <div id="optionalScores" style="display: none;">
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Триглицериды</span>
+                                    <span class="breakdown-score" id="scoreTrig">0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">ЛПНП (LDL)</span>
+                                    <span class="breakdown-score" id="scoreLDL">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recommendations" id="recommendations"></div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Начать заново</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Распечатать</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let scores = {};
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextStep() {
+            if (validateStep()) {
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep++;
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevStep() {
+            document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+            currentStep--;
+            document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function validateStep() {
+            if (currentStep === 2) {
+                const height = document.getElementById('height').value;
+                const weight = document.getElementById('weight').value;
+                const waist = document.getElementById('waist').value;
+                
+                if (!height || !weight || !waist) {
+                    alert('Пожалуйста, заполните все поля');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        document.getElementById('age').addEventListener('input', function(e) {
+            document.getElementById('ageValue').textContent = e.target.value;
+        });
+
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            
+            if (height && weight && height > 0) {
+                const heightM = height / 100;
+                const bmi = (weight / (heightM * heightM)).toFixed(1);
+                
+                document.getElementById('bmiResult').style.display = 'block';
+                document.getElementById('bmiValue').textContent = bmi;
+                
+                let category = '';
+                if (bmi < 18.5) {
+                    category = 'Недостаточная масса тела';
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    category = 'Нормальный вес';
+                } else if (bmi >= 25 && bmi < 30) {
+                    category = 'Избыточная масса тела';
+                } else {
+                    category = 'Ожирение';
+                }
+                
+                document.getElementById('bmiCategory').textContent = category;
+            }
+        }
+
+        function toggleOptionalTests() {
+            const checkbox = document.getElementById('hasLabTests');
+            const optionalSection = document.getElementById('optionalTests');
+            
+            if (checkbox.checked) {
+                optionalSection.classList.add('visible');
+            } else {
+                optionalSection.classList.remove('visible');
+            }
+        }
+
+        function calculateResults() {
+            const age = parseInt(document.getElementById('age').value);
+            let ageScore = 0;
+            if (age >= 10 && age <= 17) ageScore = 0;
+            else if (age >= 18 && age <= 29) ageScore = 1;
+            else if (age >= 30 && age <= 44) ageScore = 2;
+            else if (age >= 45 && age <= 59) ageScore = 3;
+            else if (age >= 60) ageScore = 4;
+            scores.age = ageScore;
+
+            const gender = parseInt(document.querySelector('input[name="gender"]:checked').value);
+            scores.gender = gender;
+
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            
+            let bmiScore = 0;
+            if (bmi >= 18.5 && bmi < 25) bmiScore = 0;
+            else if ((bmi >= 16 && bmi < 18.5) || (bmi >= 25 && bmi < 30)) bmiScore = 2;
+            else if (bmi >= 30) bmiScore = 4;
+            scores.bmi = bmiScore;
+
+            const waist = parseFloat(document.getElementById('waist').value);
+            const waistThreshold = gender === 0 ? 90 : 80;
+            scores.waist = waist > waistThreshold ? 2 : 0;
+
+            scores.family = parseInt(document.querySelector('input[name="family"]:checked').value);
+            scores.activity = parseInt(document.querySelector('input[name="activity"]:checked').value);
+            scores.diet = parseInt(document.querySelector('input[name="diet"]:checked').value);
+            scores.sleep = parseInt(document.querySelector('input[name="sleep"]:checked').value);
+
+            const hasLabTests = document.getElementById('hasLabTests').checked;
+            if (hasLabTests) {
+                scores.triglycerides = parseInt(document.querySelector('input[name="triglycerides"]:checked').value);
+                scores.ldl = parseInt(document.querySelector('input[name="ldl"]:checked').value);
+                document.getElementById('optionalScores').style.display = 'block';
+            } else {
+                scores.triglycerides = 0;
+                scores.ldl = 0;
+                document.getElementById('optionalScores').style.display = 'none';
+            }
+
+            const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+
+            document.getElementById('scoreAge').textContent = scores.age;
+            document.getElementById('scoreGender').textContent = scores.gender;
+            document.getElementById('scoreBMI').textContent = scores.bmi;
+            document.getElementById('scoreWaist').textContent = scores.waist;
+            document.getElementById('scoreFamily').textContent = scores.family;
+            document.getElementById('scoreActivity').textContent = scores.activity;
+            document.getElementById('scoreDiet').textContent = scores.diet;
+            document.getElementById('scoreSleep').textContent = scores.sleep;
+            document.getElementById('scoreTrig').textContent = scores.triglycerides;
+            document.getElementById('scoreLDL').textContent = scores.ldl;
+
+            document.getElementById('totalScore').textContent = totalScore;
+
+            let riskLevel, riskClass, riskDescription, recommendations;
+            
+            if (totalScore <= 9) {
+                riskLevel = 'Низкий риск';
+                riskClass = 'low';
+                riskDescription = 'У вас низкий риск развития диабета. Продолжайте вести здоровый образ жизни!';
+                recommendations = `
+                    <h4>Рекомендации:</h4>
+                    <ul>
+                        <li>Продолжайте поддерживать здоровый вес</li>
+                        <li>Регулярно занимайтесь физической активностью</li>
+                        <li>Придерживайтесь сбалансированного питания</li>
+                        <li>Проходите профилактические обследования раз в год</li>
+                    </ul>
+                `;
+            } else if (totalScore <= 16) {
+                riskLevel = 'Средний риск';
+                riskClass = 'medium';
+                riskDescription = 'У вас средний риск развития диабета. Рекомендуется скорректировать образ жизни и наблюдаться у врача.';
+                recommendations = `
+                    <h4>Рекомендации:</h4>
+                    <ul>
+                        <li>Обратитесь к эндокринологу для консультации</li>
+                        <li>Увеличьте физическую активность до 30 минут в день</li>
+                        <li>Пересмотрите рацион питания, ограничьте сахар и быстрые углеводы</li>
+                        <li>Контролируйте вес и окружность талии</li>
+                        <li>Сдавайте анализы на уровень глюкозы каждые 6 месяцев</li>
+                    </ul>
+                `;
+            } else {
+                riskLevel = 'Высокий риск';
+                riskClass = 'high';
+                riskDescription = 'У вас высокий риск развития диабета. Настоятельно рекомендуется обратиться к врачу!';
+                recommendations = `
+                    <h4>Рекомендации:</h4>
+                    <ul>
+                        <li><strong>Срочно обратитесь к эндокринологу!</strong></li>
+                        <li>Пройдите полное обследование (анализ крови на глюкозу, HbA1c)</li>
+                        <li>Начните программу снижения веса под контролем врача</li>
+                        <li>Пересмотрите режим питания с диетологом</li>
+                        <li>Увеличьте физическую активность постепенно</li>
+                        <li>Регулярно контролируйте уровень глюкозы в крови</li>
+                    </ul>
+                `;
+            }
+
+            document.getElementById('riskLabel').textContent = riskLevel;
+            document.getElementById('riskDescription').textContent = riskDescription;
+            document.getElementById('recommendations').innerHTML = recommendations;
+            
+            const scoreElement = document.getElementById('totalScore');
+            scoreElement.className = 'result-score ' + riskClass;
+
+            const maxScore = hasLabTests ? 26 : 21;
+            const indicatorPosition = (totalScore / maxScore) * 100;
+            document.getElementById('riskIndicator').style.left = indicatorPosition + '%';
+
+            document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+            currentStep = 5;
+            document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function resetForm() {
+            document.getElementById('diabetesForm').reset();
+            document.getElementById('bmiResult').style.display = 'none';
+            document.getElementById('optionalTests').classList.remove('visible');
+            document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+            currentStep = 1;
+            document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
